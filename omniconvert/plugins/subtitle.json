@@ -1,0 +1,43 @@
+{
+  "id": "subtitle",
+  "command": "ffmpeg",
+  "inputs": [
+    "srt",
+    "vtt",
+    "ass"
+  ],
+  "outputs": [
+    "srt",
+    "vtt",
+    "ass"
+  ],
+  "args": [
+    "-nostdin",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-threads",
+    "2",
+    "-protocol_whitelist",
+    "file",
+    "-f",
+    "{demuxer}",
+    "-i",
+    "{input}",
+    "-map_metadata",
+    "-1",
+    "-map_chapters",
+    "-1",
+    "{outputArgs}",
+    "{output}"
+  ],
+  "suffix": {},
+  "options": {},
+  "outputArgs": {},
+  "demuxers": {
+    "srt": "srt",
+    "vtt": "webvtt",
+    "ass": "ass"
+  },
+  "timeoutSeconds": 60
+}

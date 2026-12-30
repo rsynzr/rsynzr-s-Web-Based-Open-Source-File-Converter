@@ -1,0 +1,1 @@
+{"name":"@omni/core","version":"0.0.0","private":true,"type":"module","main":"dist/index.js","types":"dist/index.d.ts","scripts":{"build":"tsc -p ."},"dependencies":{"yauzl":"^3.4.0"},"devDependencies":{"@types/yauzl":"^3.4.0","yazl":"^3.3.1"}}

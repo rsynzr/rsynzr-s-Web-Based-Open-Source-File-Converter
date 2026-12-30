@@ -1,0 +1,29 @@
+{
+ "id": "office",
+ "command": "soffice",
+ "inputs": [
+  "docx",
+  "xlsx",
+  "pptx",
+  "odt",
+  "ods",
+  "odp",
+  "rtf",
+  "doc",
+  "xls",
+  "ppt"
+ ],
+ "outputs": [
+  "pdf"
+ ],
+ "args": [
+  "--headless",
+  "--norestore",
+  "--convert-to",
+  "pdf",
+  "{input}"
+ ],
+ "suffix": {},
+ "options": {},
+ "timeoutSeconds": 120
+}

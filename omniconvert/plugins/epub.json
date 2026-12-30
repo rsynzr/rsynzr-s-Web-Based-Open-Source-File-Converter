@@ -1,0 +1,1 @@
+{"id": "epub", "command": "pandoc", "inputs": ["epub", "docx", "odt"], "outputs": ["txt", "html", "epub", "docx"], "args": ["+RTS", "-M512m", "-RTS", "{outputArgs}", "--standalone", "{input}", "-o", "{output}"], "suffix": {}, "options": {}, "timeoutSeconds": 120, "outputArgs": {"txt": ["--sandbox", "-t", "plain"], "html": ["--sandbox"]}}

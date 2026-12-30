@@ -1,0 +1,73 @@
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+  pids_limit: 100
+  logging: { driver: json-file, options: { max-size: "10m", max-file: "3" } }
+
+services:
+  web:
+    <<: *hardening
+    build: { context: ., target: web }
+    ports: ["127.0.0.1:8080:8080"]
+    tmpfs: ["/tmp:size=16m,noexec,nosuid"]
+    mem_limit: 128m
+    cpus: 0.5
+    networks: [edge, app]
+    depends_on: { api: { condition: service_healthy } }
+
+  api:
+    <<: *hardening
+    build: { context: ., target: server }
+    command: ["node", "apps/api/dist/server.js"]
+    environment: { HOST: 0.0.0.0, PLUGIN_DIR: /app/plugins, REDIS_PASSWORD: "${REDIS_PASSWORD:?run ./start.sh}", GITHUB_URL: "${GITHUB_URL:-}", SUPPORT_URL: "${SUPPORT_URL:-}", CONTACT_URL: "${CONTACT_URL:-}", COOKIE_SECURE: "${COOKIE_SECURE:-false}" }
+    volumes: ["jobs:/data/jobs", "users:/data/users"]
+    tmpfs: ["/tmp:size=64m,noexec,nosuid"]
+    mem_limit: 256m
+    cpus: 1
+    networks: [app, queue]
+    depends_on: { redis: { condition: service_healthy } }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
+      interval: 5s
+      retries: 10
+
+  worker:
+    <<: *hardening
+    build: { context: ., target: server }
+    command: ["node", "apps/worker/dist/worker.js"]
+    environment: { PLUGIN_DIR: /app/plugins, REDIS_PASSWORD: "${REDIS_PASSWORD:?run ./start.sh}" }
+    volumes: ["jobs:/data/jobs"]
+    tmpfs: ["/tmp:size=64m,noexec,nosuid"]
+    mem_limit: 3g
+    pids_limit: 300
+    cpus: 2
+    networks: [queue]   # no route to the internet or to the web tier
+    depends_on: { redis: { condition: service_healthy } }
+
+  redis:
+    <<: *hardening
+    image: redis:8-alpine
+    user: "999:1000"
+    environment:
+      REDIS_PASSWORD: "${REDIS_PASSWORD:?run ./start.sh}"
+      REDISCLI_AUTH: "${REDIS_PASSWORD}"
+    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --save '' --maxmemory 200mb --maxmemory-policy noeviction"]
+    tmpfs: ["/data:size=64m,noexec,nosuid"]
+    mem_limit: 256m
+    networks: [queue]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  users:
+  jobs: # RAM-backed and size-capped, so uploads cannot fill the disk
+    driver_opts: { type: tmpfs, device: tmpfs, o: "size=1g,uid=1000,gid=1000,mode=0700,noexec,nosuid,nodev" }
+
+networks:
+  edge: {}
+  app: { internal: true }
+  queue: { internal: true }

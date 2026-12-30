@@ -1,0 +1,1 @@
+{"id": "pdf-text", "command": "pdftotext", "inputs": ["pdf"], "outputs": ["txt"], "args": ["-layout", "-enc", "UTF-8", "{input}", "{output}"], "suffix": {}, "options": {}, "timeoutSeconds": 120}

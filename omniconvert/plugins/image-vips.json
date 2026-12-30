@@ -1,0 +1,38 @@
+{
+ "id": "image-vips",
+ "command": "vips",
+ "inputs": [
+  "jpg",
+  "png",
+  "webp",
+  "avif",
+  "gif",
+  "tiff"
+ ],
+ "outputs": [
+  "jpg",
+  "png",
+  "webp",
+  "avif"
+ ],
+ "args": [
+  "autorot",
+  "{input}",
+  "{output}"
+ ],
+ "suffix": {
+  "jpg": "[Q={quality},background=255,strip]",
+  "png": "[strip]",
+  "webp": "[Q={quality},strip]",
+  "avif": "[Q={quality},strip]"
+ },
+ "options": {
+  "quality": {
+   "type": "integer",
+   "min": 1,
+   "max": 100,
+   "default": 82
+  }
+ },
+ "timeoutSeconds": 60
+}

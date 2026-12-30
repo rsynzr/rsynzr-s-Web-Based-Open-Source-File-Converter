@@ -1,0 +1,1 @@
+{"id": "ocr", "command": "tesseract", "inputs": ["jpg", "png", "webp"], "outputs": ["txt"], "args": ["{input}", "{output}", "-l", "ind+eng"], "suffix": {}, "options": {}, "timeoutSeconds": 120}

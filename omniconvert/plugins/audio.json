@@ -1,0 +1,104 @@
+{
+ "id": "audio",
+ "command": "ffmpeg",
+ "inputs": [
+  "mp4",
+  "mov",
+  "mkv",
+  "webm",
+  "avi",
+  "mp3",
+  "wav",
+  "flac",
+  "ogg",
+  "m4a",
+  "aac",
+  "aiff",
+  "flv",
+  "wmv"
+ ],
+ "outputs": [
+  "mp3",
+  "wav",
+  "flac",
+  "ogg",
+  "m4a",
+  "opus"
+ ],
+ "args": [
+  "-nostdin",
+  "-hide_banner",
+  "-loglevel",
+  "error",
+  "-threads",
+  "2",
+  "-protocol_whitelist",
+  "file",
+  "-f",
+  "{demuxer}",
+  "-i",
+  "{input}",
+  "-map",
+  "0:a:0",
+  "-vn",
+  "-map_metadata",
+  "-1",
+  "-map_chapters",
+  "-1",
+  "{outputArgs}",
+  "{output}"
+ ],
+ "suffix": {},
+ "options": {},
+ "outputArgs": {
+  "mp3": [
+   "-c:a",
+   "libmp3lame",
+   "-q:a",
+   "2"
+  ],
+  "wav": [
+   "-c:a",
+   "pcm_s16le"
+  ],
+  "flac": [
+   "-c:a",
+   "flac"
+  ],
+  "ogg": [
+   "-c:a",
+   "libvorbis",
+   "-q:a",
+   "5"
+  ],
+  "m4a": [
+   "-c:a",
+   "aac",
+   "-b:a",
+   "192k"
+  ],
+  "opus": [
+   "-c:a",
+   "libopus",
+   "-b:a",
+   "128k"
+  ]
+ },
+ "demuxers": {
+  "mp4": "mov",
+  "mov": "mov",
+  "mkv": "matroska",
+  "webm": "matroska",
+  "avi": "avi",
+  "mp3": "mp3",
+  "wav": "wav",
+  "flac": "flac",
+  "ogg": "ogg",
+  "m4a": "mov",
+  "aac": "aac",
+  "aiff": "aiff",
+  "flv": "flv",
+  "wmv": "asf"
+ },
+ "timeoutSeconds": 600
+}

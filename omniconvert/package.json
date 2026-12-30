@@ -1,0 +1,21 @@
+{
+  "name": "omniconvert",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @omni/core && npm run build -w @omni/api -w @omni/worker -w @omni/web",
+    "test": "npm run build -w @omni/core && node --test packages/core/test/*.test.js"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^5.9.3"
+  }
+}

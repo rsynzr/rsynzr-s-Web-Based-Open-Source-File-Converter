@@ -1,0 +1,33 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with: { node-version: 24 }
+      - run: npm ci --ignore-scripts
+      - run: gcc -O2 -Wall -Werror -o /tmp/omni-sandbox sandbox/sandbox.c
+      - run: npm test
+        env: { SANDBOX_BIN: /tmp/omni-sandbox }
+      - run: npm run build
+      - run: npm audit --audit-level=high
+      - name: Smoke test the containers
+        run: |
+          ./start.sh
+          ./scripts/smoke.sh http://127.0.0.1:8080
+          docker compose exec -T worker sh -c 'mkdir -p /tmp/j && omni-sandbox /tmp/j true && ! omni-sandbox /tmp/j cat /app/package.json'
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          ./scripts/smoke-media.sh http://127.0.0.1:8080
+          echo iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg== | base64 -d > /tmp/x.png
+          node scripts/load.mjs http://127.0.0.1:8080 /tmp/x.png /tmp/load.zip
+          unzip -tq /tmp/load.zip
+          docker compose ps
+          test "$(docker compose ps --status running -q | wc -l)" -eq 4
+      - if: failure()
+        run: docker compose logs

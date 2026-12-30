@@ -1,0 +1,1 @@
+{"id": "archive", "command": "7zz", "inputs": ["zip", "7z", "tar"], "outputs": ["zip", "7z", "tar"], "args": ["a"], "suffix": {}, "options": {}, "timeoutSeconds": 120}
