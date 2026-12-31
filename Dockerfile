@@ -1,10 +1,10 @@
 # syntax=docker/dockerfile:1
-FROM node:24-bookworm-slim AS build
+FROM node:26-bookworm-slim AS build
 WORKDIR /app
 COPY . .
 RUN npm ci --ignore-scripts && npm run build
 
-FROM node:24-bookworm-slim AS deps
+FROM node:26-bookworm-slim AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY packages/core/package.json packages/core/
@@ -18,7 +18,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev l
 COPY sandbox/sandbox.c /src/
 RUN gcc -O2 -Wall -Wextra -Werror -D_FORTIFY_SOURCE=2 -fstack-protector-strong -fPIE -pie -Wl,-z,relro,-z,now -o /omni-sandbox /src/sandbox.c
 
-FROM node:24-bookworm-slim AS server
+FROM node:26-bookworm-slim AS server
 COPY --from=sandbox /omni-sandbox /usr/local/bin/omni-sandbox
 RUN apt-get update && apt-get install -y --no-install-recommends libvips-tools ffmpeg wget libimage-exiftool-perl 7zip pandoc poppler-utils tesseract-ocr tesseract-ocr-ind libreoffice-writer-nogui libreoffice-calc-nogui libreoffice-impress-nogui fonts-dejavu fonts-liberation && rm -rf /var/lib/apt/lists/* \
  && mkdir -p /data/jobs /data/users && chown -R node:node /data
